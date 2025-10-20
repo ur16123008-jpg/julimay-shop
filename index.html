@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Покупка звёзд</title>
+<style>
+html, body {
+  margin: 0; padding: 0;
+  height: 100%; width: 100%;
+  font-family: 'Inter', sans-serif;
+  display: flex; justify-content: center; align-items: center;
+  overflow: hidden;
+}
+body::before {
+  content: ''; position: fixed; top:0; left:0; right:0; bottom:0;
+  background: linear-gradient(135deg,#001133,#002266,#0044aa,#001133);
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite; z-index:0;
+}
+body::after {
+  content: ''; position: fixed; top:0; left:0; right:0; bottom:0;
+  background: radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+              radial-gradient(1.5px 1.5px at 50% 50%, #fff, transparent),
+              radial-gradient(1px 1px at 80% 30%, #fff, transparent),
+              radial-gradient(2px 2px at 60% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 30% 80%, #fff, transparent);
+  background-repeat: repeat;
+  animation: starsTwinkle 3s infinite alternate; z-index:0;
+}
+@keyframes gradientShift {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+@keyframes starsTwinkle {0%{opacity:0.2;}50%{opacity:0.7;}100%{opacity:0.2;}}
+
+.app-container {
+  position: relative; z-index:1;
+  background: rgba(25,30,45,0.95);
+  width: 90%; max-width:430px;
+  border-radius:25px; padding:2rem;
+  display:flex; flex-direction:column; align-items:center;
+  box-shadow:0 0 25px rgba(0,255,255,0.2);
+}
+
+h1 { color:#00f0ff; text-shadow:0 0 10px #00f0ff,0 0 25px #00f0ff; text-align:center; margin-bottom:2rem; }
+
+.input-wrapper {
+  width:100%; border:2px solid rgba(0,240,255,0.2);
+  border-radius:15px; margin-bottom:1rem; transition:border-color 0.3s, box-shadow 0.3s;
+  overflow: hidden;
+}
+.input-wrapper:focus-within { border-color:#00f0ff; box-shadow:0 0 10px #00f0ff; }
+.input-wrapper input {
+  width:100%; padding:12px; border:none;
+  background:#243447; color:white; font-size:16px;
+  border-radius:15px;
+  -moz-appearance:textfield;
+}
+.input-wrapper input:focus{outline:none;}
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+#buyBtn {
+  padding:12px 24px; font-size:16px; border-radius:50px; border:none; cursor:pointer;
+  background:linear-gradient(135deg,#00f0ff,#005f6b);
+  color:white; font-weight:600; text-transform:uppercase;
+  box-shadow:0 0 12px #00f0ff,0 0 24px #005f6b; transition:all 0.3s ease;
+  width:60%; margin-bottom:1rem;
+}
+#buyBtn:hover { transform:scale(1.05); box-shadow:0 0 25px #00f0ff,0 0 40px #00ffff; }
+
+.navbar {
+  margin-top:1rem; display:flex; justify-content:space-around; align-items:center;
+  background:rgba(20,30,45,0.85); padding:12px 0; border-radius:15px; width:100%;
+}
+.nav-btn { flex:1; text-align:center; text-decoration:none; font-size:15px; color:#9dbcd4;
+  transition: all 0.3s; padding:6px 0; border-radius:12px;}
+.nav-btn.active, .nav-btn:hover { color:#00f0ff; background:rgba(0,240,255,0.1); box-shadow:0 0 10px #00f0ff; }
+.nav-btn span { font-size:22px; display:block; }
+#message { margin-top:0.5rem; min-height:20px; text-align:center; font-weight:500; }
+</style>
+</head>
+<body>
+<div class="app-container">
+<h1>Покупка звёзд</h1>
+
+<div class="input-wrapper">
+<input type="number" id="amount" min="50" placeholder="Введите число (≥ 50)">
+</div>
+
+<button id="buyBtn">Купить</button>
+<p id="message"></p>
+
+<div class="navbar">
+<a href="index.html" class="nav-btn active"><span>⭐</span> Покупка</a>
+<a href="profile.html" class="nav-btn"><span>👤</span> Профиль</a>
+</div>
+</div>
+
+<script>
+const buyBtn = document.getElementById('buyBtn');
+const amountInput = document.getElementById('amount');
+const message = document.getElementById('message');
+
+// Уникальный ID пользователя
+const userId = 'user_123';
+
+function getMoscowTime() {
+  const now = new Date();
+  const msk = new Date(now.toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+  return msk.toLocaleString('ru-RU', {hour12:false});
+}
+
+// Функция добавления пополнения в историю профиля
+function addDeposit(stars, status="Ожидание") {
+  const key = `purchaseHistory_${userId}`;
+  let history = JSON.parse(localStorage.getItem(key) || "[]");
+  history.push({
+    stars,
+    time: getMoscowTime(),
+    status
+  });
+  localStorage.setItem(key, JSON.stringify(history));
+}
+
+buyBtn.addEventListener('click', () => {
+  const amount = parseInt(amountInput.value);
+  if(isNaN(amount) || amount < 50){
+    message.textContent = "Введите корректное число ≥ 50 ⭐";
+    message.style.color = "#ff5c5c";
+    return;
+  }
+
+  // Добавляем запись в историю конкретного пользователя
+  addDeposit(amount);
+
+  message.textContent = `Вы купили ${amount} ⭐!`;
+  message.style.color = "#00f0ff";
+  amountInput.value = "";
+});
+</script>
+</body>
+</html>
+

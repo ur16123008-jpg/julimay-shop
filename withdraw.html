@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вывод звёзд</title>
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, #0b0c10, #1a1f2e);
+  overflow: hidden;
+}
+body::before {
+  content:''; position: fixed; top:0; left:0; right:0; bottom:0;
+  background: linear-gradient(135deg,#001133,#002266,#0044aa,#001133);
+  background-size: 400% 400%; animation: gradientShift 12s ease infinite; z-index: 0;
+}
+body::after {
+  content:''; position: fixed; top:0; left:0; right:0; bottom:0;
+  background: radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+              radial-gradient(1.5px 1.5px at 50% 50%, #fff, transparent),
+              radial-gradient(1px 1px at 80% 30%, #fff, transparent),
+              radial-gradient(2px 2px at 60% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 30% 80%, #fff, transparent);
+  background-repeat: repeat; animation: starsTwinkle 3s infinite alternate; z-index: 0;
+}
+@keyframes gradientShift {0% { background-position:0% 50%; } 50% { background-position:100% 50%; } 100% { background-position:0% 50%; }}
+@keyframes starsTwinkle {0% {opacity:0.2;} 50% {opacity:0.7;} 100% {opacity:0.2;}}
+
+.app-container {
+  position: relative; z-index: 1;
+  background: rgba(25,30,45,0.95);
+  width: 90%; max-width: 430px;
+  border-radius: 25px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#closeBtn { position: absolute; top: 15px; right: 15px; font-size: 28px; color: #ff5c5c; background: none; border: none; cursor: pointer; transition: transform 0.3s ease; }
+#closeBtn:hover { transform: scale(1.2); }
+
+h1 { margin-top: 50px; margin-bottom: 2rem; color: #00f0ff; text-shadow: 0 0 10px #00f0ff, 0 0 25px #00f0ff; text-align: center; }
+
+.form { display: flex; flex-direction: column; gap: 1rem; width: 100%; align-items: center; }
+
+input[type="number"], input[type="text"] {
+  padding: 14px; border-radius: 14px; border: none;
+  background-color: #243447; color: white; font-size: 17px;
+  width: 100%; box-sizing: border-box;
+}
+input:focus { outline: none; box-shadow: 0 0 10px #00f0ff; background-color: #2c4a67; }
+
+.choice { display: flex; gap: 1rem; justify-content: center; margin-top: 10px; }
+.choice input { display: none; }
+.choice label {
+  background: rgba(0,240,255,0.15); padding: 10px 20px;
+  border-radius: 25px; cursor: pointer; user-select: none;
+  transition: all 0.3s ease; color: #00f0ff; border: 2px solid rgba(0,240,255,0.3);
+}
+.choice label:hover { background: rgba(0,240,255,0.35); box-shadow: 0 0 12px #00f0ff; }
+.choice input:checked + label { background: rgba(0,240,255,0.6); box-shadow: 0 0 20px #00ffff; color: #fff; }
+
+#confirmWithdraw {
+  margin-top: 20px; padding: 14px 32px; font-size: 18px; border-radius: 50px;
+  border: none; cursor: pointer; background: linear-gradient(135deg,#00f0ff,#005f6b);
+  color: white; font-weight: 600; text-transform: uppercase;
+  box-shadow: 0 0 15px #00f0ff,0 0 30px #005f6b; transition: all 0.3s ease;
+}
+#confirmWithdraw:hover { transform: scale(1.05); box-shadow: 0 0 25px #00f0ff,0 0 50px #00ffff; }
+
+#withdrawMessage {
+  display: none; margin-top: 15px; width: 100%; padding: 15px;
+  background: linear-gradient(135deg,#00f0ff,#005f6b); color: white; font-weight: 700;
+  text-align: center; border-radius: 20px; font-size: 18px;
+  text-transform: uppercase; box-shadow: 0 0 15px #00f0ff,0 0 30px #005f6b;
+  line-height: 1.4; opacity: 0; transition: opacity 0.5s;
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <button id="closeBtn">×</button>
+  <h1>Вывод звёзд</h1>
+  <div class="form">
+    <input type="number" id="amount" min="1" placeholder="Количество звёзд">
+    <div class="choice">
+      <input type="radio" id="radioMe" name="targetWithdraw" value="me" checked>
+      <label for="radioMe">Себе</label>
+      <input type="radio" id="radioFriend" name="targetWithdraw" value="friend">
+      <label for="radioFriend">Другу</label>
+    </div>
+    <div id="withdrawUsername" style="display:none;">
+      <input type="text" id="usernameWithdraw" placeholder="@username">
+    </div>
+    <button id="confirmWithdraw">Подтвердить</button>
+    <div id="withdrawMessage"></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('closeBtn').addEventListener('click', ()=>{ window.history.back(); });
+
+const radios = document.querySelectorAll('input[name="targetWithdraw"]');
+const usernameDiv = document.getElementById('withdrawUsername');
+radios.forEach(radio=>{
+  radio.addEventListener('change', ()=>{
+    if(radio.value==='friend'){ usernameDiv.style.display='block'; }
+    else { usernameDiv.style.display='none'; }
+  });
+});
+
+const withdrawMessage = document.getElementById('withdrawMessage');
+const amountInput = document.getElementById('amount');
+
+document.getElementById('confirmWithdraw').addEventListener('click', ()=>{
+  const amount = parseInt(amountInput.value);
+  const target = document.querySelector('input[name="targetWithdraw"]:checked').value;
+  const username = document.getElementById('usernameWithdraw').value.trim();
+
+  if(isNaN(amount) || amount<=0){ alert("Введите корректное количество звёзд"); return; }
+  if(target==='friend' && !username.startsWith("@")){ alert("Неверный @username"); return; }
+
+  // Сформировать текст стикера
+  if(target==='me'){
+    withdrawMessage.innerHTML = `ВАША ЗАЯВКА НА ${amount} ⭐ ПРИНЯТА<br>ОЖИДАЙТЕ ⏰`;
+  } else {
+    withdrawMessage.innerHTML = `ВАША ЗАЯВКА НА ${amount} ⭐ ДЛЯ ${username} ПРИНЯТА<br>ОЖИДАЙТЕ ⏰`;
+  }
+
+  // Показать стикер
+  withdrawMessage.style.display = 'block';
+  setTimeout(()=>{ withdrawMessage.style.opacity='1'; }, 10);
+
+  // Скрыть через 5 секунд
+  setTimeout(()=>{
+    withdrawMessage.style.opacity='0';
+    setTimeout(()=>{ withdrawMessage.style.display='none'; }, 500);
+  }, 5000);
+});
+</script>
+</body>
+</html>
+
